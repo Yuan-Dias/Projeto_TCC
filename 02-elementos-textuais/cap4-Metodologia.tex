@@ -1,0 +1,41 @@
+\chapter{Metodologia}
+
+A presente pesquisa caracteriza-se como de natureza aplicada, com objetivos exploratórios e descritivos, pois tem como finalidade desenvolver uma solução computacional para um problema prático identificado no contexto da gestão da retirada escolar de alunos. O estudo adota uma abordagem mista (qualitativa e quantitativa): qualitativa na revisão bibliográfica, na análise comparativa de trabalhos relacionados e na especificação de requisitos e regras de negócio; e quantitativa na etapa prevista de validação técnica, baseada na medição de métricas de desempenho sistêmico (como tempo de latência e taxa de sucesso) e no volume de requisições simultâneas suportadas em ambiente simulado.
+
+Para o desenvolvimento do sistema será adotado um processo incremental. Conforme \citeonline{sommerville2011}, os modelos incrementais permitem que o software seja desenvolvido e entregue em partes sucessivas, possibilitando maior flexibilidade durante o desenvolvimento e facilitando a incorporação de mudanças nos requisitos ao longo do projeto.
+
+O desenvolvimento do trabalho compreenderá as seguintes etapas:
+
+\begin{enumerate}
+
+\item Levantamento bibliográfico sobre Engenharia de Software, Sistemas de Informação, Segurança da Informação, Geolocalização, Desenvolvimento Web e Mobile e Gestão Escolar, com o objetivo de fundamentar teoricamente a pesquisa;
+
+\item Levantamento e análise dos requisitos funcionais e não funcionais do sistema, a partir da literatura, da documentação elaborada para o projeto e da análise dos processos envolvidos na retirada escolar;
+
+\item Modelagem da solução utilizando diagramas UML, modelagem do banco de dados e definição da arquitetura do sistema, visando representar os processos, as regras de negócio e os relacionamentos entre os componentes da aplicação;
+
+\item Desenvolvimento de protótipos das interfaces web e mobile, permitindo a definição da experiência dos usuários e a validação das funcionalidades propostas;
+
+\item Implementação da aplicação, compreendendo o desenvolvimento do painel administrativo web para gerenciamento das instituições, alunos, responsáveis e processos de retirada, bem como do aplicativo móvel destinado aos responsáveis;
+
+\item Desenvolvimento dos serviços responsáveis pelas regras de negócio, autenticação dos usuários e armazenamento das informações em banco de dados;
+
+\item Integração dos recursos de geolocalização, notificações em tempo real e demais funcionalidades necessárias para apoiar o gerenciamento do processo de retirada escolar;
+
+\item Realização de testes funcionais e de integração em ambiente de desenvolvimento (prova de conceito), utilizando ferramentas de simulação para validar os requisitos definidos;
+
+\item Análise dos resultados obtidos nos testes técnicos, verificando se a arquitetura e as funcionalidades implementadas atendem aos critérios de \textit{geofencing}, ordenação de fila virtual, isolamento multi-instituição e controle de acesso.
+
+\end{enumerate}
+
+Até o estágio atual do trabalho, foram concluídas as etapas 1 e 2 (levantamento bibliográfico, análise de trabalhos relacionados e especificação de requisitos do sistema). As etapas 3 a 9 --- que abrangem modelagem, prototipação, implementação, integração e validação técnica em ambiente simulado --- encontram-se previstas para execução na fase subsequente do projeto.
+
+A escolha das tecnologias adotadas fundamenta-se na necessidade de desenvolver um sistema distribuído, seguro e escalável, capaz de atender simultaneamente diferentes instituições de ensino, mantendo a integridade das informações e oferecendo suporte ao gerenciamento em tempo real do processo de retirada escolar. Além disso, a utilização de aplicações web e móveis, associadas a recursos de geolocalização e notificações em tempo real, busca proporcionar maior agilidade, rastreabilidade e confiabilidade durante todo o processo de retirada dos estudantes.
+
+Para a validação técnica sem a necessidade de testes em ambiente físico e com usuários humanos, o projeto adotará a geração de dados sintéticos. Essa geração ocorrerá por meio de scripts de automação (povoamento de banco de dados ou \textit{seeding}) que criarão registros fictícios de instituições, alunos e responsáveis para simular um ambiente de produção. O cenário de teste de carga previsto tomará como referência o requisito não funcional RNF06 (especificado no Capítulo 4, contemplando até 300 percursos simultâneos), injetando coordenadas geográficas sintéticas (\textit{Mock Location}) via requisições automatizadas à API.
+
+As métricas de análise nos testes técnicos previstos incluirão: (i) a taxa de sucesso das requisições; (ii) o tempo de latência ponta a ponta (verificando se as atualizações de localização refletem no painel dentro do limite especificado sob latência de rede normal); (iii) a correta ordenação dinâmica da fila virtual e o acionamento preciso dos alertas de perímetro (\textit{geofencing}); e (iv) a integridade dos registros de auditoria e o isolamento lógico de dados entre instituições locatárias.
+
+Por adotar um modelo de validação estritamente computacional, estruturado para homologar a integridade e a latência da arquitetura por meio de simulações sem usuários reais, o desenho metodológico não engloba a coleta de dados primários ou a interação com participantes humanos, não se enquadrando, portanto, nos critérios de obrigatoriedade para submissão ao Comitê de Ética em Pesquisa (CEP).
+
+Para fins de transparência metodológica, registra-se que ferramentas de Inteligência Artificial Generativa (especificamente ChatGPT, Gemini, DeepSeek e Antigravity) têm sido empregadas neste trabalho como assistentes de apoio redacional e técnico. Na etapa documental já realizada, tais ferramentas auxiliaram na revisão e na organização de textos acadêmicos; nas etapas subsequentes de engenharia de software, seu uso está previsto como apoio à estruturação de rotinas de código, à geração de dados sintéticos e à elaboração de cenários de teste para a validação técnica. Contudo, a concepção da arquitetura, a curadoria analítica do código, a validação das regras de negócio e a responsabilidade intelectual integral pelo projeto permanecem sob a autoria e supervisão exclusivas do pesquisador.

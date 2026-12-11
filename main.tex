@@ -1,0 +1,64 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DA BAHIA.   %
+%  OBS.: TUDO QUE ESTIVER NESTA COR VOCÊ PODE APAGAR QUE É SÓ COMENTÁRIO       
+
+%    TEMPLATE DE TCC PARA CURSOS DE GRADUAÇÃO E PÓS-GRADUAÇÃO    %
+%           By   Prof. Valdex Santos 
+%      Dúvidas e sugestões: valdexsantos@ifba.edu.br	
+%           <gg.gg/profwaldexsantos>                            %
+%  versão TCC-ADS Eunápolis por: Marco Antonio Paranhos Silva  %
+%===============================================================
+\documentclass[oneside]{pacotes/Ifba_tcc}%CARREGANDO A CLASSE
+
+
+
+% inclui informações sobre AUTORIA, INSTITUIÇÃO e ORIENTAÇÃO do trabalho-EDITE NO ARQUIVO
+\input{./01-elementos-pre-textuais/1-Inf.Capa-FolhaRosto}
+%================================================================
+% INICIO DO DOCUMENTO
+\begin{document}
+% \usepackage[alf]{abntex2cite} % Carrega o pacote ABNT com estilo alfabético
+
+\pretextual
+% retira espaço extra obsoleto entre as frases.
+\frenchspacing
+
+% elementos pré textuais
+\imprimircapa	% Capa- elemento obrigatório 
+\imprimirfolhaderosto{}	% Folha de rosto- elemento obrigatório
+%	\include{./01-elementos-pre-textuais/FichaCatolografica}	% Ficha catalográfica- elemento obrigatório
+%	\include{./01-elementos-pre-textuais/FolhaAprovacao}	% Folha de aprovação-- comentada até definição da banca e data de defesa
+%	\include{./01-elementos-pre-textuais/dedicatoria}	% Dedicatória-- elemento opcional, comentada por conter texto de modelo
+%	\include{./01-elementos-pre-textuais/agradecimentos}% Agradecimentos-- elemento opcional, comentada por conter texto de modelo
+%	\include{./01-elementos-pre-textuais/epigrafe}		% Epígrafe-- elemento opcional, comentada por conter texto de modelo
+	\include{./01-elementos-pre-textuais/resumoPt}		% Resumo na língua vernácula-- elemento obrigatório
+	\include{./01-elementos-pre-textuais/resumoEn}		% Resumo em língua estrangeira-- elemento obrigatório
+%	\include{./01-elementos-pre-textuais/listaFiguras}	% Lista de figuras-- comentada por não haver figuras no documento atual
+	\include{./01-elementos-pre-textuais/listaTabelas}	% Lista de tabelas-- elemento obrigatório caso tenha tabelas no seu texto
+	%\include{./01-elementos-pre-textuais/listaQuadros}	% Lista de quadros-- elemento obrigatório caso tenha quadros no seu texto
+%%	\include{./01-elementos-pre-textuais/listaAlgoritmos}	% Lista de algoritmos caso tenha algoritmos
+%	\include{./01-elementos-pre-textuais/listaSiglas}	% Lista de abreviaturas e siglas-- comentada por estar vazia no documento atual
+	%\include{./01-elementos-pre-textuais/listaSimbolos}	% Lista de símbolos-- elemento opcional
+	\include{./01-elementos-pre-textuais/sumario}		% Sumário-- elemento obrigatório
+%===============================================
+% elementos textuais
+\textual
+\include{./02-elementos-textuais/cap1-Introducao}      % Introdução
+\include{./02-elementos-textuais/cap2-Referencial}     % Referencial Teórico
+%\include{./02-elementos-textuais/cap3-Bases}           % Bases Tecnológicas (removido da compilação conforme decisão estrutural; arquivo preservado)
+\include{./02-elementos-textuais/cap4-Metodologia}     % Metodologia (Capítulo 3)
+\include{./02-elementos-textuais/cap5-Desenvolvimento} % Desenvolvimento
+\include{./02-elementos-textuais/cap6-Conclusao}       % Conclusão
+%========================================
+% elementos pós textuais
+\postextual
+% ----------------------------------------------------------
+
+% Referências (O .cls já define biblatex com backend biber)
+\printbibliography[title=REFERÊNCIAS]
+
+%\include{./03-elementos-pos-textuais/glossario}	% Glossário
+%\include{./03-elementos-pos-textuais/apendices}		% Apêndices (comentado por conter apenas modelo)
+%\include{./03-elementos-pos-textuais/anexos}		% Anexos (comentado por conter apenas modelo)
+%\include{./03-elementos-pos-textuais/indices}		% Índices
+\end{document}

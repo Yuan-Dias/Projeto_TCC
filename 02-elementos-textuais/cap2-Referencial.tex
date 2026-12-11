@@ -1,0 +1,107 @@
+\chapter{Referencial Teórico}
+
+Este capítulo apresenta os principais conceitos que fundamentam o desenvolvimento da solução proposta. São abordados temas relacionados à Engenharia de Software e aos Sistemas de Informação, à automação de processos na gestão escolar, à segurança da informação, à geolocalização e ao monitoramento em tempo real, à rastreabilidade e auditoria, às filas virtuais e ao gerenciamento de fluxo, aos trabalhos relacionados, à arquitetura multi-instituição e aos modelos SaaS, à Lei Geral de Proteção de Dados (LGPD) e à usabilidade em sistemas móveis.
+
+\section{Engenharia de Software e Sistemas de Informação}
+
+A Engenharia de Software é definida como uma disciplina da engenharia dedicada a todos os aspectos relacionados ao desenvolvimento de software, abrangendo desde a especificação dos requisitos até sua manutenção após a implantação. Segundo \citeonline{sommerville2011}, a aplicação sistemática de métodos, técnicas e ferramentas possibilita a construção de sistemas com maior qualidade, confiabilidade e facilidade de manutenção.
+
+Os sistemas de informação exercem papel fundamental nas organizações ao possibilitarem o armazenamento, processamento e recuperação de informações necessárias ao controle de processos e à tomada de decisão. Conforme destacado por \citeonline{laudon2021}, esses sistemas permitem maior eficiência operacional e melhor gerenciamento das atividades organizacionais.
+
+\section{Automação de Processos e Gestão Escolar}
+
+A automação de processos consiste na utilização de sistemas computacionais para executar atividades de maneira padronizada, reduzindo erros humanos e aumentando a eficiência operacional. No contexto escolar, a informatização de procedimentos administrativos contribui para melhorar a organização institucional e aumentar a confiabilidade das informações registradas.
+
+Segundo \citeonline{sommerville2011}, sistemas computacionais permitem automatizar processos complexos e reduzir falhas operacionais, proporcionando maior controle das atividades realizadas.
+
+No contexto da gestão escolar, a automação de processos administrativos possibilita maior controle das atividades, redução de retrabalho, padronização dos procedimentos e melhor acompanhamento das informações relacionadas aos estudantes e seus responsáveis, contribuindo para maior eficiência na administração da instituição.
+
+\section{Segurança da Informação}
+
+A segurança constitui um dos principais atributos de qualidade de sistemas de software. Conforme \citeonline{sommerville2011}, sistemas confiáveis devem garantir disponibilidade, integridade, proteção e confidencialidade das informações processadas.
+
+No contexto deste trabalho, mecanismos de autenticação, autorização e auditoria tornam-se essenciais para assegurar que apenas usuários autorizados possam realizar procedimentos relacionados à retirada de estudantes, preservando a integridade das informações registradas.
+
+\section{Geolocalização e Monitoramento em Tempo Real}
+
+A disseminação de dispositivos móveis equipados com receptores de posicionamento global viabilizou o desenvolvimento de serviços baseados em localização, capazes de utilizar a posição geográfica do usuário para apoiar processos operacionais e a tomada de decisão \cite{laudon2021}. Em aplicações móveis, a geolocalização obtém coordenadas geográficas (latitude e longitude), associadas a indicadores de precisão e carimbos de tempo, permitindo estimar distâncias em relação a um ponto de destino e calcular o tempo estimado de chegada (\textit{Estimated Time of Arrival} -- ETA).
+
+Associada à geolocalização, a técnica de \textit{geofencing} (cerca geográfica virtual) consiste na definição de perímetros virtuais --- geralmente circulares ou poligonais --- em torno de uma coordenada de interesse, como a portaria de uma instituição de ensino. Quando o dispositivo monitorado cruza os limites desse perímetro (entrada, permanência ou saída), o sistema pode disparar eventos automáticos, como alertas de aproximação para a equipe escolar ou atualização do estado de atendimento na fila de retirada.
+
+Para que o monitoramento de deslocamento seja útil em cenários operacionais dinâmicos, a transmissão das coordenadas e das mudanças de estado requer mecanismos de comunicação em tempo real. Diferentemente do modelo tradicional de requisição e resposta sob demanda (\textit{polling}), que pode introduzir atrasos ou sobrecarga de requisições desnecessárias, abordagens orientadas a eventos e comunicação bidirecional assíncrona --- como conexões persistentes (por exemplo, \textit{WebSockets}), canais de eventos do servidor e notificações \textit{push} --- permitem propagar atualizações de localização e de fila com baixa latência. Conforme destaca \citeonline{sommerville2011}, sistemas que respondem continuamente a eventos do ambiente e empregam interações assíncronas oferecem maior eficiência operacional, escalabilidade e integração entre usuários e processos.
+
+\section{Rastreabilidade e Auditoria}
+
+A rastreabilidade consiste na capacidade de registrar e acompanhar de forma encadeada as ações executadas em um sistema, possibilitando reconstruir o histórico operacional com identificação do ator responsável, da ação executada, da entidade afetada e do instante exato da ocorrência (\textit{timestamp}). No controle da retirada escolar, essa propriedade é determinante para comprovar quem autorizou, quem realizou e em que momento ocorreu a entrega de cada estudante.
+
+De acordo com \citeonline{laudon2021}, a auditoria de sistemas de informação verifica a eficácia dos controles de segurança e permite rastrear o fluxo das transações por meio de registros estruturados (\textit{logs}). De maneira complementar, \citeonline{sommerville2011} aponta que a manutenção sistemática de trilhas de auditoria favorece a verificação de conformidade, apoia a investigação de incidentes e eleva a confiabilidade do sistema. Para cumprir esse papel, os registros de auditoria devem preservar integridade e controle de acesso restrito, evitando alterações indevidas que comprometam seu valor probatório e institucional.
+
+\section{Filas Virtuais e Gerenciamento de Fluxo}
+
+Filas virtuais representam a abstração computacional de mecanismos de ordenação de demandas, permitindo organizar atendimentos sem a necessidade de formação prévia de filas físicas desordenadas. Na Ciência da Computação, \citeonline{cormen2012} distinguem as filas tradicionais, regidas pela política FIFO (\textit{First-In, First-Out}), em que o primeiro elemento inserido é o primeiro a ser atendido, das filas de prioridades (\textit{priority queues}), nas quais cada elemento é associado a uma chave que determina sua posição dinâmica na estrutura.
+
+No contexto escolar, o gerenciamento do fluxo de saída dos alunos representa um desafio operacional significativo. Como destacado por \citeonline{alagos2025}, o aumento do número de veículos particulares utilizados para o transporte escolar tem gerado ambientes congestionados nos arredores das instituições, especialmente durante os horários de pico, agravando riscos à segurança e atrasos na liberação dos estudantes.
+
+A aplicação de filas virtuais nesse cenário permite que a equipe de portaria prepare e organize os alunos antes da chegada efetiva dos responsáveis, melhorando a fluidez no portão e reduzindo o tempo de espera. Em vez de depender apenas da ordem cronológica de acionamento (FIFO), o sistema proposto adota o princípio de fila de prioridades \cite{cormen2012}, reordenando dinamicamente os responsáveis em deslocamento conforme critérios de proximidade (distância e ETA). Integrada ao \textit{geofencing}, essa organização possibilita que os alertas de aproximação acionem a chamada dos alunos no momento oportuno, reduzindo aglomerações e tempo ocioso na área de embarque.
+
+\section{Trabalhos Relacionados}
+
+Esta seção apresenta trabalhos acadêmicos que abordam soluções tecnológicas para o controle da retirada escolar, permitindo comparar suas abordagens, recursos e limitações em relação à proposta deste projeto.
+
+\citeonline{almeida2024} desenvolveu o \textit{Pickup Buddy}, um aplicativo móvel voltado a auxiliar na liberação de alunos no fim do turno escolar diário. A solução utiliza geolocalização por GPS em tempo real para calcular distância e tempo estimado de chegada dos responsáveis, exibindo a rota em mapa e ordenando dinamicamente a fila de retirada conforme a proximidade. Entretanto, no produto mínimo viável (MVP) implementado, o trabalho não contemplou notificações \textit{push}, consulta ao histórico de retiradas, painel administrativo web, diferenciação de perfis para funcionários, alertas automáticos por \textit{geofencing} nem gestão multi-instituição isolada com mecanismos de auditoria.
+
+\citeonline{gurgel2022} propuseram o \textit{TagBiometrick}, um protótipo voltado ao controle do horário de saída escolar de estudantes da educação infantil. A solução combina identificação por radiofrequência (RFID) e leitura biométrica de impressão digital, integradas a um \textit{Raspberry Pi}, aplicação \textit{desktop} e mensageria via protocolo MQTT, para validar o responsável e registrar a saída do aluno. Embora o uso combinado de RFID e biometria reforce a verificação presencial no portão, a solução exige infraestrutura física dedicada na instituição, opera de forma restrita a uma única escola e não dispõe de aplicativo móvel para responsáveis, geolocalização em tempo real, fila virtual ou arquitetura multi-instituição.
+
+\citeonline{alagos2025} desenvolveram um sistema integrado para gerenciamento de embarque e desembarque escolar nas Filipinas, combinando tecnologia RFID, rede local (LAN), banco de dados MySQL e interface web com controle de acesso baseado em papéis e registros de \textit{logs}. A proposta enfrenta problemas de congestionamento e segurança no entorno escolar, oferecendo organização operacional e rastreabilidade local. Contudo, depende de equipamentos físicos de leitura RFID, destina-se a uma única instituição e não oferece aplicativo móvel aos responsáveis, acompanhamento por geolocalização em tempo real nem fila virtual baseada em deslocamento.
+
+A Tabela~\ref{tab:trabalhos_relacionados} sintetiza a comparação entre os trabalhos relacionados analisados e a proposta desenvolvida neste TCC.
+
+\begin{table}[htb]
+\centering
+\caption{Comparativo entre os trabalhos relacionados e o sistema proposto.}
+\label{tab:trabalhos_relacionados}
+\footnotesize
+\begin{tabular}{|p{2.5cm}|p{2.3cm}|p{1.6cm}|p{2.2cm}|p{1.6cm}|p{1.7cm}|p{1.8cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Tecnologia Principal} & \textbf{App Móvel (Resp.)} & \textbf{Geolocalização / Geofencing} & \textbf{Fila Virtual Dinâmica} & \textbf{Multi-instituição} & \textbf{Auditoria / Logs} \\
+\hline
+\citeonline{almeida2024} (\textit{Pickup Buddy}) & Aplicativo móvel e API com GPS & Sim & GPS em tempo real (sem \textit{geofencing} no MVP) & Sim (por distância) & Não (gestão institucional ausente no MVP) & Não (histórico ausente no MVP) \\
+\hline
+\citeonline{gurgel2022} (\textit{TagBiometrick}) & RFID, biometria digital, Raspberry Pi e MQTT & Não & Não & Não & Não & Registro local de saídas \\
+\hline
+\citeonline{alagos2025} & RFID, LAN, MySQL e interface web & Não & Não & Não & Não & Sim (logs exportáveis) \\
+\hline
+\textbf{Proposta deste trabalho} & Web, aplicativo móvel, GPS e tempo real & Sim & Sim (GPS em tempo real e \textit{geofencing}) & Sim (distância e ETA) & Sim (isolamento por instituição) & Sim (trilha de auditoria) \\
+\hline
+\end{tabular}
+\par\vspace{4pt}
+\footnotesize Fonte: Elaborado pelo autor com base em \citeonline{almeida2024}, \citeonline{gurgel2022} e \citeonline{alagos2025}.
+\end{table}
+
+Conforme evidenciado na Tabela~\ref{tab:trabalhos_relacionados}, embora cada trabalho contribua para aspectos específicos da retirada escolar --- como a fila dinâmica por GPS em \citeonline{almeida2024} ou o registro estruturado com RFID em \citeonline{gurgel2022} e \citeonline{alagos2025} ---, nenhum deles reúne simultaneamente: (i) monitoramento em tempo real por geolocalização aliado a \textit{geofencing} e fila virtual por distância e ETA; (ii) arquitetura multi-instituição com isolamento de dados e painel web administrativo; (iii) eliminação da dependência de \textit{hardware} físico dedicado na portaria; e (iv) mecanismos integrados de rastreabilidade, auditoria e conformidade com a LGPD.
+
+\section{Arquitetura Multi-instituição e Modelos SaaS}
+
+O modelo \textit{Software as a Service} (SaaS) consiste na disponibilização de aplicações hospedadas em nuvem e acessadas remotamente via rede, transferindo ao provedor a responsabilidade pela manutenção, atualização e escalabilidade da infraestrutura \cite{sommerville2011}. Nesse modelo, a arquitetura multi-instituição --- conhecida como multilocação (\textit{multitenancy}) --- permite que uma única instância compartilhada de software atenda simultaneamente diversas organizações (locatários ou \textit{tenants}), mantendo isolados os dados, os usuários, os perfis de acesso e as regras de negócio de cada instituição \cite{sommerville2011}.
+
+Segundo \citeonline{laudon2021}, a adoção de arquiteturas compartilhadas em nuvem reduz custos de infraestrutura e simplifica a gestão operacional em comparação à manutenção de sistemas isolados para cada organização. Do ponto de vista arquitetural, o isolamento entre locatários pode ser implementado por diferentes estratégias, tais como bancos de dados separados por instituição, esquemas distintos em um mesmo banco ou banco de dados compartilhado com segregação lógica por identificador de locatário (\textit{tenant ID}), exigindo controle rigoroso de autorização em todas as consultas e operações.
+
+No contexto deste trabalho, a arquitetura multi-instituição viabiliza que diferentes escolas e creches utilizem a mesma plataforma de forma independente, preservando o isolamento de alunos, responsáveis, turmas, horários e registros de retirada. Além da viabilidade econômica e da facilidade de manutenção centralizada, o isolamento lógico é requisito essencial para a segurança da informação e a privacidade dos dados institucionais.
+
+\section{Lei Geral de Proteção de Dados e Privacidade}
+
+A Lei nº 13.709/2018, conhecida como Lei Geral de Proteção de Dados Pessoais (LGPD), regulamenta a coleta, o armazenamento, o tratamento e o compartilhamento de dados pessoais no Brasil \cite{brasil2018}. Seu art. 6º estabelece princípios como finalidade, adequação, necessidade, livre acesso, transparência, segurança, prevenção e responsabilização, impondo às organizações a adoção de medidas técnicas e administrativas aptas a proteger os dados pessoais contra acessos não autorizados e incidentes.
+
+No sistema proposto, informações como nome, CPF, telefone, vínculos familiares e coordenadas de geolocalização configuram dados pessoais (art. 5º, I), e não necessariamente dados pessoais sensíveis --- categoria definida em rol específico no art. 5º, II da LGPD (como origem racial ou étnica, saúde ou biometria) \cite{brasil2018}. Ainda assim, por envolverem rotina de deslocamento e informações vinculadas a menores de idade, tais dados demandam elevado rigor de proteção, aplicando-se práticas de minimização da coleta, limitação do tempo de retenção e controle estrito de acesso.
+
+De forma especial, o art. 14 da LGPD determina que o tratamento de dados pessoais de crianças e de adolescentes deve ser realizado em seu melhor interesse, exigindo, no caso de crianças, consentimento específico e em destaque fornecido por pelo menos um dos pais ou pelo responsável legal \cite{brasil2018}. Essa diretriz converge com o princípio da proteção integral estabelecido pelo Estatuto da Criança e do Adolescente (ECA) \cite{brasil1990}. Na divisão de papéis prevista pela LGPD, as instituições de ensino atuam como controladoras --- definindo as finalidades e bases legais do tratamento ---, enquanto a plataforma tecnológica atua como operadora, executando o tratamento conforme as diretrizes das instituições.
+
+Adicionalmente, orientações institucionais voltadas à proteção escolar ressaltam o cuidado com a preservação da imagem, da identidade e da segurança de crianças e adolescentes em procedimentos e comunicações com as famílias \cite{unicef2025}, reforçando a necessidade de controles rigorosos sobre quem acessa e registra informações no processo de retirada.
+
+\section{Usabilidade e Experiência do Usuário em Sistemas Móveis}
+
+A usabilidade é definida como a capacidade de um sistema ser compreendido, aprendido e operado de forma eficaz, eficiente e satisfatória por seus usuários em contextos reais de uso. Conforme \citeonline{pressman2020}, a qualidade de software compreende atributos essenciais como usabilidade, confiabilidade e eficiência, sendo a qualidade da interface determinante para a adoção efetiva da solução.
+
+No desenvolvimento de aplicações móveis, \citeonline{laudon2021} destacam a necessidade de projetar interfaces adaptadas a telas reduzidas, simplificando a navegação e priorizando as ações essenciais para usuários em movimento. Em cenários de retirada escolar, nos quais responsáveis e porteiros operam o sistema sob pressão temporal nos horários de pico, a experiência do usuário (\textit{User Experience} -- UX) exige fluxos curtos, hierarquia visual clara, retorno imediato sobre o estado da solicitação (como posição na fila e confirmação da entrega) e mecanismos de prevenção de erros operacionais.
+
+A acessibilidade também constitui aspecto relevante, uma vez que o sistema atende perfis heterogêneos de usuários, incluindo responsáveis idosos ou pessoas com diferentes níveis de familiaridade digital e limitações visuais ou motoras. Conforme aponta o \citeonline{unicef2023}, a promoção de ambientes escolares seguros envolve atenção à acessibilidade e à comunicação clara com a comunidade, o que reforça a importância de interfaces móveis legíveis, consistentes e inclusivas.

@@ -1,0 +1,451 @@
+\chapter{Desenvolvimento}
+
+\section{Especificação de Requisitos do Sistema}
+
+Esta seção apresenta a especificação detalhada dos requisitos do sistema, organizados em requisitos de usuário, funcionais, não funcionais, de domínio e de interface, além da matriz de permissões.
+
+\subsection{Glossário}
+
+\begin{itemize}
+    \item \textbf{Retirada}: processo completo de entrega do aluno ao responsável autorizado.
+    \item \textbf{Percurso}: deslocamento iniciado voluntariamente pelo responsável para buscar o aluno.
+    \item \textbf{Confirmação de retirada}: registro formal de que o aluno foi efetivamente entregue.
+    \item \textbf{Perímetro}: área geográfica configurada ao redor da instituição.
+    \item \textbf{Responsável autorizado}: usuário com vínculo aprovado para retirar o aluno.
+    \item \textbf{Fila virtual}: ordenação operacional dos responsáveis com percurso ativo.
+    \item \textbf{Instituição locatária}: escola ou creche que utiliza a plataforma.
+\end{itemize}
+
+\subsection{Descrição Geral do Sistema}
+
+O sistema proposto é uma plataforma multi-instituição para gerenciamento seguro da saída de alunos em escolas e creches. A arquitetura garante que cada instituição possua seus próprios usuários, alunos, turmas, responsáveis e configurações de forma totalmente isolada. No entanto, o sistema oferece uma experiência centralizada para o responsável, permitindo que um mesmo usuário gerencie dependentes matriculados em instituições distintas através de um único aplicativo. O objetivo principal é organizar o processo de retirada dos alunos por responsáveis autorizados, utilizando notificações, geolocalização, fila virtual, controle de retirada e auditoria completa das ações realizadas. 
+
+O sistema possui três perfis principais de operação: responsável, porteiro/monitor e secretaria. A secretaria atua como gestora do ambiente, realizando cadastros, configurando regras de horários, aprovando responsáveis secundários e consultando o histórico de retiradas e logs de auditoria. O responsável utiliza o aplicativo para informar ausências, iniciar ou cancelar percursos, acompanhar em tempo real o trajeto de outros responsáveis vinculados aos seus dependentes, confirmar a retirada de forma segura (com validação de perímetro via GPS) e consultar o histórico escolar. Por fim, o porteiro ou monitor opera o painel da fila de chegada, visualizando dados ordenados por tempo estimado (ETA) e distância, com alertas visuais e sonoros de aproximação, podendo registrar retiradas manuais ou revogá-las para garantir a fluidez e segurança na portaria.
+
+\subsection{Requisitos de Usuário}
+
+\begin{description}
+
+    \item[RU01 - Gestão de Instituições e Estrutura Escolar] O sistema deve permitir que a instituição gerencie sua estrutura escolar, incluindo usuários, alunos, responsáveis e turmas.
+    
+    \textit{Justificativa:} É necessário registrar as entidades básicas para garantir o isolamento dos dados por instituição e permitir que apenas perfis autorizados operem o sistema de retirada.
+
+    \item[RU02 - Login] O sistema deve permitir que responsáveis e funcionários loguem no sistema.
+    
+    \textit{Justificativa:} É necessário identificar e autenticar os usuários para garantir que cada perfil acesse apenas as funcionalidades permitidas (ex: secretaria faz cadastros, porteiro visualiza fila) e para manter logs de auditoria das ações realizadas no sistema.
+
+    \item[RU03 - Associação] O sistema deve permitir associar um responsável ou mais a um aluno ou mais.
+    
+    \textit{Justificativa:} É necessário para garantir a responsabilidade legal e a segurança no processo de saída, assegurando que nenhum aluno seja liberado sem um tutor autorizado e que não existam usuários responsáveis sem dependentes vinculados no sistema.
+
+    \item[RU04 - Cadastro de Responsáveis] O sistema deve permitir que responsáveis adicionais vinculados a um aluno realizem seu cadastro, permanecendo com acesso pendente até a aprovação da secretaria.
+    
+    \textit{Justificativa:} É necessário para garantir a segurança e a integridade do sistema, evitando que usuários mal-intencionados ou não vinculados à instituição acessem dados sensíveis dos alunos sem a devida verificação documental prévia pela secretaria.
+
+    \item[RU05 - Configuração de horários] O sistema deve permitir configurar os horários de liberação das turmas.
+    
+    \textit{Justificativa:} Necessário para que o sistema valide automaticamente o início dos percursos e garanta que notificações de saída não sejam enviadas fora do horário escolar permitido.
+
+    \item[RU06 - Registro de Retiradas] O sistema deve permitir registrar retirada do aluno, podendo ser agrupado.
+    
+    \textit{Justificativa:} É necessário para formalizar a entrega do aluno e garantir que a fila virtual seja atualizada, permitindo que a escola tenha um registro auditável de quem retirou cada criança e em qual momento.
+
+    \item[RU07 - Acompanhamento de percurso (Desejável)] O sistema deve permitir que os responsáveis vinculados ao aluno acompanhem o responsável que estiver realizando a retirada, bem como o andamento do processo de retirada, recebendo informações sobre os eventos relevantes.
+    
+    \textit{Justificativa:} É necessário para que todos os responsáveis legais tenham visibilidade da segurança do aluno durante o trajeto de saída, sendo informados em tempo real sobre quem está realizando a retirada.
+
+    \item[RU08 - Início de percurso] O sistema deve permitir que o responsável informe à instituição que está se deslocando para realizar a retirada do aluno.
+    
+    \textit{Justificativa:} É necessário que o responsável informe o deslocamento para que a instituição possa preparar o aluno para a retirada.
+
+    \item[RU09 - Informar Ausência] O sistema deve permitir que o responsável informe a ausência do aluno em um determinado dia.
+    
+    \textit{Justificativa:} Necessário para evitar o envio de notificações desnecessárias e para que a escola não espere o responsável na fila de retirada.
+
+    \item[RU10 - Cancelamento de Percurso] O sistema deve permitir que o responsável cancele um percurso ativo, de forma total ou selecionando dependentes específicos.
+    
+    \textit{Justificativa:} Necessário para manter a fila virtual da escola atualizada e evitar alarmes falsos de chegada caso o responsável mude de planos.
+
+    \item[RU11 - Consulta de Histórico (Desejável)] O responsável e os funcionários (secretaria, monitor e porteiro) devem poder consultar o histórico de retiradas passadas dos dependentes.
+    
+    \textit{Justificativa:} Importante para fins de auditoria pessoal e segurança do responsável legal.
+
+    \item[RU12 - Gerenciamento da Fila Virtual] O sistema deve permitir que porteiros e monitores acompanhem a ordem de chegada dos responsáveis em deslocamento.
+    
+    \textit{Justificativa:} Essencial para organizar os alunos no pátio antes da chegada do responsável, garantindo fluidez no portão.
+
+    \item[RU13 - Alertas de Aproximação] O sistema deve avisar aos monitores ou porteiros quando um responsável cruzar o perímetro definido pela instituição, sem que eles precisem ficar constantemente olhando a tela.
+    
+    \textit{Justificativa:} Permite que a equipe de portaria identifique a chegada imediata do responsável sem precisar olhar constantemente para a tela.
+
+    \item[RU14 - Gestão de Exceções e Datas Especiais] O sistema deve permitir que a secretaria realize alterações excepcionais nos horários de liberação para atender necessidades específicas da instituição.
+    
+    \textit{Justificativa:} É necessário para dar flexibilidade ao calendário escolar, garantindo que as regras de geolocalização e as notificações aos pais se adaptem automaticamente a eventos extraordinários ou mudanças de última hora na programação da instituição.
+
+    \item[RU15 - Gestão de Calendário Escolar e Datas Coletivas] O sistema deve permitir que a secretaria gerencie o calendário escolar da instituição.
+    
+    \textit{Justificativa:} É necessário para que o sistema ajuste automaticamente o envio de notificações e as permissões de rastreamento por GPS, evitando alertas falsos em dias sem aula e garantindo a funcionalidade da retirada em eventos escolares extraordinários.
+
+    \item[RU16 - Bloqueio Imediato de Acesso] O sistema deve permitir que a secretaria revogue o acesso de qualquer responsável previamente autorizado.
+    
+    \textit{Justificativa:} Fundamental para garantir a segurança dos alunos em casos de perda de vínculo legal ou conflitos familiares.
+
+    \item[RU17 - Notificação de Liberação (Desejável)] O sistema deve notificar os responsáveis quando estiver próximo ao horário de liberação do aluno.
+    
+    \textit{Justificativa:} É necessário para alertar os pais sobre o início do processo de retirada, incentivando-os a iniciar o percurso no aplicativo e permitindo que a escola organize os alunos antecipadamente, otimizando o fluxo no portão.
+
+\end{description}
+
+\subsection{Requisitos Funcionais}
+
+\begin{description}
+
+    \item[RF01 - Cadastro de Instituição] O sistema deve permitir o cadastro de instituições contendo as informações necessárias para sua identificação e configuração operacional.
+    
+    \textit{Justificativa:} Essencial para estabelecer a entidade base na plataforma multi-instituição e definir o limite geográfico que acionará as funções automáticas de retirada.
+
+    \item[RF02 - Criação de Usuário Gestor] O sistema deve criar automaticamente o primeiro usuário com perfil Secretaria no momento do cadastro da instituição.
+    
+    \textit{Justificativa:} Garante que a instituição tenha autonomia imediata para configurar seu ambiente e gerenciar outros usuários logo após a adesão.
+
+    \item[RF03 - Cadastro de Turmas] O sistema deve permitir que a secretaria cadastre turmas informando nome, turno e horário padrão de liberação.
+    
+    \textit{Justificativa:} Necessário para organizar as regras de tempo e geolocalização baseadas na rotina escolar específica de cada grupo de alunos.
+
+    \item[RF04 - Cadastro de Alunos] O sistema deve vincular cada aluno obrigatoriamente a uma turma e a pelo menos um responsável legal.
+    
+    \textit{Justificativa:} Assegura a integridade dos dados e a responsabilidade legal, garantindo que nenhum menor seja liberado sem um tutor autorizado vinculado.
+
+    \item[RF05 - Cadastro Manual de Usuários] A secretaria deve poder cadastrar manualmente funcionários (monitores/porteiros) e responsável principal do aluno durante o processo de matrícula.
+    
+    \textit{Justificativa:} Permite o controle centralizado da equipe operacional e dos tutores principais diretamente pela administração da escola.
+
+    \item[RF06 - Fluxo de Aprovação de Responsáveis (Desejável)] O sistema deve permitir o auto cadastro de responsáveis secundários, mantendo-os com status "Pendente" até a aprovação manual pela secretaria.
+    
+    \textit{Justificativa:} Garante a segurança ao permitir que a escola valide documentalmente parentes ou terceiros antes de autorizar o acesso a dados sensíveis.
+
+    \item[RF07 - Autenticação por E-mail e Senha] O sistema deve permitir a autenticação de usuários por meio de e-mail e senha.
+    
+    \textit{Justificativa:} Requisito básico para identificar os usuários e controlar o acesso às funcionalidades de acordo com o perfil de cada um.
+
+    \item[RF08 - Recuperação de Senha] O sistema deve disponibilizar um mecanismo para recuperação de senha por usuários cadastrados.
+    
+    \textit{Justificativa:} Garante que os usuários possam recuperar o acesso à conta de forma segura em caso de esquecimento da senha.
+
+    \item[RF09 - Autenticação via Google (Desejável)] O sistema deve permitir a autenticação de usuários por meio de contas Google.
+    
+    \textit{Justificativa:} Visa simplificar o processo de autenticação e melhorar a experiência do usuário, reduzindo a necessidade de gerenciamento de senhas.
+
+    \item[RF10 - Configuração de Notificações (Desejável)] O sistema deve permitir que a secretaria configure, por turma, quantos minutos antes do horário de liberação as notificações automáticas serão disparadas.
+    
+    \textit{Justificativa:} Permite a personalização logística de cada unidade, evitando que o percurso seja acionado cedo ou tarde demais em relação ao horário de pico.
+
+    \item[RF11 - Alterações de Calendário (Desejável)] O sistema deve permitir alterações excepcionais de horário por dia (ex.: feriados, sábados letivos), por turma ou para um aluno específico.
+    
+    \textit{Justificativa:} Oferece a flexibilidade necessária para o calendário escolar lidar com feriados, eventos extraordinários ou retiradas antecipadas.
+
+    \item[RF12 - Registro de Ausência] O sistema deve permitir que o responsável informe a ausência do aluno em um dia específico.
+    
+    \textit{Justificativa:} Otimiza a logística da escola ao remover antecipadamente alunos que não serão retirados, evitando esperas desnecessárias na fila virtual.
+
+    \item[RF13 - Disparo de Notificações Push (Desejável)] O sistema deve enviar notificações aos pais no tempo configurado, validando se não há ausência registrada.
+    
+    \textit{Justificativa:} Funciona como o gatilho operacional para que os pais iniciem o percurso, garantindo que a fila reflita o tráfego real no portão.
+
+    \item[RF14 - Monitoramento de Localização] O sistema deve coletar a localização do responsável exclusivamente após o início voluntário do percurso e interromper a coleta imediatamente após o cancelamento, confirmação da retirada ou expiração da janela. A localização deve ser utilizada apenas para calcular ETA, distância e ordem da fila.
+    
+    \textit{Justificativa:} Provê os dados de GPS em tempo real necessários para o cálculo dinâmico da ordem da fila e dos tempos estimados de chegada (ETA).
+
+    \item[RF15 - Fila Virtual] O sistema deve exibir ao porteiro uma fila virtual organizada automaticamente de acordo com a posição dos responsáveis em deslocamento.
+    
+    \textit{Justificativa:} Fundamental para que a equipe de pátio organize os alunos de forma eficiente e antecipada, garantindo a fluidez do portão.
+
+    \item[RF16 - Alertas de Perímetro] O sistema deve emitir um alerta quando o responsável cruzar o perímetro de ativação da instituição.
+    
+    \textit{Justificativa:} Reduz a carga cognitiva do porteiro, alertando-o sobre chegadas imediatas sem a necessidade de monitoramento constante da tela.
+
+    \item[RF17 - Cancelamento de Percurso] O sistema deve permitir que o responsável cancele um percurso ativo de forma total ou parcial (selecionando quais dependentes não serão mais retirados).
+    
+    \textit{Justificativa:} Necessário para manter a fila virtual fidedigna e evitar alarmes falsos caso o responsável mude de planos durante o trajeto.
+
+    \item[RF18 - Notificações de Segurança (Desejável)] O sistema deve notificar todos os responsáveis vinculados a um aluno quando houver início de percurso, cancelamento ou conclusão de retirada.
+    
+    \textit{Justificativa:} Garante transparência e segurança, mantendo todos os tutores legais cientes de quem está realizando a retirada do menor em tempo real.
+
+    \item[RF19 - Retirada Manual] O sistema deve permitir que funcionários registrem a retirada manualmente, exigindo a inserção obrigatória do motivo.
+    
+    \textit{Justificativa:} Permite a continuidade da operação em casos de falhas tecnológicas ou esquecimento do celular pelo pai, mantendo a auditoria completa.
+
+    \item[RF20 - Revogação de Retirada (Desejável)] O sistema deve permitir que secretaria, porteiros e monitores revoguem uma retirada registrada em caso de erro.
+    
+    \textit{Justificativa:} Necessário para corrigir equívocos operacionais imediatos no painel da portaria, mantendo o histórico de auditoria preciso.
+
+    \item[RF21 - Confirmação Individual] O sistema deve permitir que o responsável confirme individualmente a retirada de cada aluno no aplicativo.
+    
+    \textit{Justificativa:} Formaliza a entrega do aluno pelo lado do cliente, servindo como prova digital da conclusão segura do processo de saída.
+
+    \item[RF22 - Bloqueio de Acesso] A secretaria deve poder revogar imediatamente o acesso de qualquer responsável autorizado.
+    
+    \textit{Justificativa:} Requisito crítico para garantir a segurança física do aluno em situações de perda de vínculo legal ou conflitos familiares.
+
+    \item[RF23 - Fluxo de Saída Antecipada (Desejável)] O sistema deve permitir que a secretaria libere o percurso de um aluno fora do horário padrão da turma.
+    
+    \textit{Justificativa:} Permite lidar com situações emergenciais (ex.: consultas médicas), mantendo o registro auditável dessa liberação excepcional.
+
+    \item[RF24 - Acompanhamento de Terceiros (Desejável)] O sistema deve permitir que um responsável acompanhe em tempo real (mapa, status e ETA) outro responsável vinculado ao mesmo aluno.
+    
+    \textit{Justificativa:} Melhora a coordenação entre pais ou motoristas escolares, evitando desencontros e aumentando a visibilidade sobre a segurança da criança.
+
+    \item[RF25 - Detecção de Saída sem Confirmação (Desejável)] O sistema deve alterar o percurso para o estado "Retirada não confirmada", notificar a portaria e solicitar validação manual, quando o responsável entrar no perímetro da instituição e posteriormente se afastar sem confirmar a retirada de todos os dependentes. O sistema não deve registrar automaticamente a entrega do aluno.
+    
+    \textit{Justificativa:} Alerta a portaria sobre percursos não concluídos e mantém a fila atualizada, ao mesmo tempo que exige validação manual para registrar a retirada, garantindo a confiabilidade do histórico.
+
+    \item[RF26 - Troca de Senha (Desejável)] O sistema deve exigir a redefinição de senha no primeiro acesso para usuários criados manualmente pela secretaria.
+    
+    \textit{Justificativa:} Aumenta a segurança ao garantir que senhas administrativas provisórias sejam substituídas por segredos conhecidos apenas pelo usuário final.
+
+    \item[RF27 - Status de Sinal Perdido (Desejável)] O sistema deve alterar automaticamente o status na fila para "Sinal Perdido" se o GPS do responsável parar de enviar dados por um período previamente configurado pelo sistema.
+    
+    \textit{Justificativa:} Alerta a equipe de portaria sobre localizações não confiáveis, evitando que dados obsoletos causem confusão na ordem da fila.
+
+    \item[RF28 - Encerramento Automático de Percursos (Desejável)] O sistema deve, ao final da janela operacional da instituição, encerrar todos os percursos ainda ativos com o status "Expirado automaticamente", removê-los da fila operacional e preservar o evento no histórico de auditoria. Nenhum registro deve ser excluído.
+    
+    \textit{Justificativa:} Mantém a saúde do banco de dados e reinicia o estado operacional da plataforma para o próximo dia letivo.
+
+    \item[RF29 - Relatório de Histórico (Desejável)] O sistema deve disponibilizar consulta e emissão de relatórios do histórico das retiradas (data, hora, aluno e quem retirou) para funcionários (secretaria, monitor e porteiro) e responsáveis.
+    
+    \textit{Justificativa:} Provê o corpo de evidências necessário para auditorias de segurança e transparência jurídica para a instituição e para os pais.
+
+    \item[RF30 - Centralização de Dependentes (Desejável)] O sistema deve permitir que um mesmo responsável visualize, em uma única conta, dependentes vinculados a diferentes instituições.
+    
+    \textit{Justificativa:} Permite que pais ou responsáveis que possuam dependentes matriculados em diferentes instituições gerenciem todas as retiradas por meio de uma única conta, simplificando a experiência do usuário.
+
+\end{description}
+
+\subsection{Requisitos Não Funcionais}
+
+\begin{description}
+
+    \item[RNF01 - Conformidade com a LGPD] O sistema deve possuir documentação formal que descreva as finalidades de coleta, os dados armazenados, os papéis (controlador/operador) e os procedimentos para atendimento aos direitos dos titulares, incluindo acesso, correção, exclusão e portabilidade. A política de privacidade deve estar disponível para consulta dos usuários.
+    
+    \textit{Justificativa:} Essencial para garantir a segurança jurídica da plataforma e a privacidade de menores de idade.
+
+    \item[RNF02 - Armazenamento Seguro de Senhas] As senhas devem ser armazenadas de forma não reversível utilizando algoritmo de derivação de senha (bcrypt ou Argon2) com salt individual por usuário e fator de custo mínimo de 10. O sistema nunca deve armazenar ou registrar senhas em texto legível.
+    
+    \textit{Justificativa:} Necessário para evitar o acesso indevido a contas de usuários em caso de vazamento de dados, garantindo que senhas não possam ser recuperadas por atacantes.
+
+    \item[RNF03 - Isolamento Multilocação (Multitenancy)] O sistema deve garantir o isolamento lógico dos dados de cada instituição por meio de identificador único (tenant\_id) em todas as tabelas, impedindo que uma instituição acesse informações de outra. Testes automatizados devem verificar a impossibilidade de vazamento entre locatários.
+    
+    \textit{Justificativa:} Requisito fundamental de arquitetura para operar como uma plataforma SaaS segura para múltiplas instituições, com critério objetivo de verificação.
+
+    \item[RNF04 - Auditoria] O sistema deve registrar logs imutáveis contendo: usuário, ação realizada, data/hora (timestamp), endereço IP, recurso afetado e, quando aplicável, valor anterior e novo. Os logs devem ser armazenados por período mínimo de 5 anos e não podem ser alterados ou excluídos.
+    
+    \textit{Justificativa:} Permite o rastreamento das ações realizadas no sistema, contribuindo para a segurança, a identificação de responsabilidades e a resolução de incidentes.
+
+    \item[RNF05 - Anonimização de Dados] Em até 30 dias após a solicitação de exclusão prevista na LGPD, os dados pessoais devem ser substituídos por identificadores genéricos (ex: "Usuário removido"), preservando apenas registros de auditoria e estatísticas agregadas sem identificação individual.
+    
+    \textit{Justificativa:} Garante a conformidade com a Lei Geral de Proteção de Dados, atendendo ao direito de exclusão dos titulares sem comprometer a integridade dos registros necessários ao funcionamento e à auditoria do sistema.
+
+    \item[RNF06 - Desempenho de Atualização] Em um teste com até 300 percursos ativos simultâneos, pelo menos 95\% das atualizações de localização recebidas pelo servidor devem ser refletidas no painel do porteiro em até 2 segundos, em condições normais de rede (latência $\leq$ 100ms).
+    
+    \textit{Justificativa:} Métrica de desempenho crítica para que o porteiro visualize a posição real dos veículos e evite gargalos no portão.
+
+    \item[RNF07 - Alta Disponibilidade] O sistema deve manter disponibilidade mensal mínima de 99,9\% durante as janelas operacionais configuradas (padrão: 7h às 19h em dias letivos). O RTO (tempo máximo de recuperação) deve ser de até 10 minutos e o RPO (perda máxima de dados) de até 1 minuto. Manutenções programadas, comunicadas com 48h de antecedência, não são consideradas na métrica.
+    
+    \textit{Justificativa:} Uma falha do sistema nos momentos de saída causaria caos logístico e riscos à segurança física dos alunos.
+
+    \item[RNF08 - Portabilidade e Responsividade] O sistema deve ser acessível em navegadores web (últimas 2 versões de Chrome, Firefox, Edge e Safari) e em dispositivos móveis com Android 8.0+ ou iOS 14+. As interfaces devem se adaptar a resoluções de tela a partir de 360px de largura.
+    
+    \textit{Justificativa:} Garante que os pais usem o sistema em seus celulares e a secretaria use computadores ou tablets de forma integrada.
+
+    \item[RNF09 - Escalabilidade] O sistema deve suportar, sem degradação perceptível do desempenho (tempo de resposta $\leq$ 3 segundos para operações comuns), um crescimento de até 100 instituições ativas, com 500 alunos cada e 200 percursos simultâneos no horário de pico.
+    
+    \textit{Justificativa:} Necessário para o modelo de negócio crescer e atender centenas de escolas simultaneamente.
+
+    \item[RNF10 - Controle de Acesso] O sistema deve implementar controle de acesso baseado em perfis (RBAC), conforme matriz de permissões definida, garantindo que cada usuário visualize apenas funcionalidades e dados autorizados para seu perfil. Tentativas de acesso indevido devem ser registradas em log.
+    
+    \textit{Justificativa:} Impede que um usuário com perfil de responsável acesse funções administrativas ou dados de outros alunos.
+
+    \item[RNF11 - Comunicação Criptografada] Toda comunicação entre cliente (web e mobile) e servidor deve utilizar exclusivamente o protocolo HTTPS com TLS 1.2 ou superior, com certificados válidos e renovados automaticamente.
+    
+    \textit{Justificativa:} Protege os dados em trânsito contra interceptações maliciosas na rede.
+
+    \item[RNF12 - Robustez Offline] O aplicativo do responsável deve armazenar localmente o último status de percurso recebido (incluindo confirmações) com timestamp, exibindo-o ao usuário em caso de perda de conexão. O sistema deve sincronizar os dados pendentes automaticamente quando a conexão for restabelecida.
+    
+    \textit{Justificativa:} Garante que o processo de retirada não seja interrompido por falhas momentâneas de conexão na porta da escola.
+
+    \item[RNF13 - Usabilidade] O fluxo de operações críticas em momentos de alto tráfego (início/cancelamento de percurso pelo responsável e confirmação de retirada pela portaria) deve ser concluído com o mínimo de interações possíveis. Durante os testes de validação técnica, o sistema deve demonstrar que o acionamento dessas funções pode ser executado sem navegação hierárquica complexa.
+    
+    \textit{Justificativa:} Garante que os usuários consigam utilizar o sistema de forma intuitiva e eficiente, reduzindo erros operacionais, o tempo de aprendizado e o impacto das atividades realizadas em momentos de maior fluxo, como a saída dos alunos.
+
+    \item[RNF14 - Integridade das Informações] Os dados exibidos no aplicativo do responsável e no painel do porteiro devem ser consistentes, com diferença máxima de 2 segundos entre as atualizações de status, e divergências devem ser registradas em log para análise.
+    
+    \textit{Justificativa:} Garante que responsáveis, porteiros e secretaria visualizem informações coerentes durante o processo de retirada dos alunos.
+
+    \item[RNF15 - Retenção de Dados de Localização] Os dados de localização devem ser retidos por no máximo 7 dias, sendo anonimizados para fins estatísticos após esse período, salvo necessidade legal devidamente fundamentada e registrada.
+    
+    \textit{Justificativa:} Garante a conformidade com a LGPD ao limitar o tempo de armazenamento de dados sensíveis de localização, reduzindo riscos de exposição indevida. A anonimização após o período preserva a possibilidade de análises estatísticas sem comprometer a privacidade dos responsáveis.
+
+    \item[RNF16 - Bloqueio por Tentativas] O sistema deve bloquear a conta por 15 minutos após 5 tentativas consecutivas de login com credenciais inválidas, registrando o evento em log.
+    
+    \textit{Justificativa:} Protege contra ataques de força bruta e acesso não autorizado por tentativa e erro.
+
+    \item[RNF17 - Expiração de Sessão] As sessões devem expirar automaticamente após 30 minutos de inatividade, exigindo nova autenticação. Sessões de funcionários da secretaria devem expirar após 15 minutos.
+    
+    \textit{Justificativa:} Reduz o risco de acesso indevido em caso de equipamento desatendido.
+
+    \item[RNF18 - Acessibilidade] As interfaces web e móvel devem oferecer contraste mínimo de 4,5:1 entre texto e fundo, textos redimensionáveis sem perda de funcionalidade, identificação textual de todos os controles (compatível com leitores de tela), navegação por teclado e alertas que não dependam exclusivamente de cor ou som.
+    
+    \textit{Justificativa:} Garante que o sistema seja utilizável por pessoas com deficiência visual, auditiva ou motora, incluindo pais idosos.
+
+    \item[RNF19 - Backup e Recuperação] O sistema deve realizar backup completo diário dos dados com retenção mínima de 30 dias, armazenado em local separado da infraestrutura principal. A recuperação completa deve ser testada trimestralmente.
+    
+    \textit{Justificativa:} Garante a disponibilidade e a integridade dos dados em caso de falhas catastróficas ou ataques.
+
+\end{description}
+
+\subsection{Requisitos de Domínio}
+
+\begin{description}
+
+    \item[RD01 - Identificação Única] O CPF e o e-mail devem identificar uma única conta global no sistema. Essa conta pode possuir vínculos distintos com uma ou mais instituições, sem duplicação da identidade do usuário. Cada vínculo define o perfil do usuário naquela instituição (responsável, secretaria, porteiro ou monitor) e as permissões associadas.
+    
+    \textit{Justificativa:} Necessário para garantir a integridade dos dados e a identificação inequívoca de cada usuário dentro do ambiente escolar, permitindo ao mesmo tempo a flexibilidade para pais com filhos em diferentes creches ou escolas.
+
+    \item[RD02 - Janela de Ativação] O responsável só pode iniciar o percurso de retirada dentro do período liberado configurado para cada aluno.
+    
+    \textit{Justificativa:} Garante o cumprimento das regras de horário da escola, evitando o monitoramento por GPS desnecessário e o envio de alertas fora dos horários operacionais.
+
+    \item[RD03 - Exclusividade de Percurso] Apenas um responsável pode estar em percurso ativo para o mesmo aluno ao mesmo tempo.
+    
+    \textit{Justificativa:} Regra de segurança crítica para evitar confusão na fila virtual e garantir que a escola saiba exatamente qual veículo está vindo buscar o menor.
+
+    \item[RD04 - Controle Individual] A retirada é controlada e registrada individualmente por aluno, mesmo em retiradas agrupadas.
+    
+    \textit{Justificativa:} Necessário para manter uma auditoria precisa e individualizada da saída de cada criança, formalizando a entrega legal de cada dependente.
+
+    \item[RD05 - Restrição de Cancelamento] Um percurso iniciado por um responsável somente poderá ser cancelado pelo próprio responsável ou pela secretaria da instituição.
+    
+    \textit{Justificativa:} Protege o fluxo operacional contra erros humanos na portaria, garantindo que apenas os pais ou a secretaria (gestora) possam gerenciar o encerramento do trajeto.
+
+    \item[RD06 - Gestão Plena] A secretaria é o único perfil autorizado a realizar a administração dos cadastros, configurações e aprovações da instituição.
+    
+    \textit{Justificativa:} Garante que a administração da escola tenha autonomia completa para gerenciar o ambiente, aprovar usuários e auditar logs de segurança.
+
+    \item[RD07 - Validação de Responsáveis (Desejável)] O acesso de responsáveis secundários cadastrados pelo aplicativo depende obrigatoriamente de aprovação prévia pela secretaria.
+    
+    \textit{Justificativa:} Essencial para a segurança dos alunos, assegurando que a escola valide o vínculo legal de terceiros antes de permitir o acesso a dados de localização e retirada.
+
+    \item[RD08 - Hierarquia de Horários] Em percursos envolvendo alunos com horários de liberação distintos, o sistema deverá respeitar individualmente o horário autorizado para retirada de cada dependente.
+    
+    \textit{Justificativa:} Permite que pais com filhos em diferentes turnos ou níveis (ex: Infantil e Fundamental) usem o sistema respeitando as regras específicas de cada faixa etária.
+
+    \item[RD09 - Privacidade de Trajeto] A visualização do percurso de terceiros é restrita exclusivamente a responsáveis que possuam vínculo ativo e aprovado com o mesmo aluno.
+    
+    \textit{Justificativa:} Protege a privacidade e a segurança física dos tutores, impedindo que pessoas não vinculadas à família monitorem trajetos e localizações em tempo real.
+
+    \item[RD10 - Validação por Geofencing] A confirmação da retirada somente poderá ocorrer quando o responsável estiver dentro do perímetro de ativação definido pela instituição.
+    
+    \textit{Justificativa:} Regra de domínio que previne registros falsos de retirada, assegurando que o processo de saída só seja concluído quando o responsável estiver fisicamente na portaria.
+
+\end{description}
+
+\subsection{Requisitos de Interface}
+
+\begin{description}
+
+    \item[RI01 - Exibição de Dependentes] O aplicativo do responsável deve exibir de forma clara todos os dependentes vinculados ao usuário.
+    
+    \textit{Justificativa:} É necessário para que o responsável gerencie múltiplos alunos (como irmãos ou crianças sob sua guarda) em uma única interface centralizada, mesmo que em instituições diferentes.
+
+    \item[RI02 - Botão de Ausência] O aplicativo deve possuir um botão de fácil acesso para informar a ausência do aluno no dia.
+    
+    \textit{Justificativa:} Permite que o usuário notifique a escola rapidamente, evitando que o sistema gere alertas desnecessários e que a portaria aguarde por uma retirada que não ocorrerá.
+
+    \item[RI03 - Controle do Botão de Percurso] O botão de início de percurso deve permanecer desativado (cinza/bloqueado) fora do período de liberação permitido.
+    
+    \textit{Justificativa:} Garante o cumprimento das regras de negócio \textbf{RD02}, impedindo o rastreamento por GPS e o envio de notificações fora dos horários operacionais da escola.
+
+    \item[RI04 - Feedback de Trajeto] O responsável deve visualizar o status da viagem, a distância em tempo real e o tempo estimado de chegada (ETA) durante o percurso ativo.
+    
+    \textit{Justificativa:} Fornece transparência ao usuário sobre o funcionamento do monitoramento e ajuda-o a ter consciência do tempo restante até a chegada.
+
+    \item[RI05 - Painel da Fila do Porteiro] O painel da portaria deve exibir a fila virtual contendo o nome do aluno, turma, responsável em percurso, ETA, distância e o status atual.
+    
+    \textit{Justificativa:} Requisito crítico de usabilidade para que a equipe de pátio organize os alunos na ordem exata de chegada dos veículos, otimizando o fluxo no portão.
+
+    \item[RI06 - Painel Administrativo da Secretaria] A secretaria deve possuir uma interface web para gestão de usuários, alunos, turmas, configuração de horários e aprovações.
+    
+    \textit{Justificativa:} Centraliza o controle da instituição em uma ferramenta administrativa robusta, essencial para o modelo SaaS multilocatário.
+
+    \item[RI07 - Gestão de Pendências] A secretaria deve visualizar de forma destacada as pendências de responsáveis secundários que aguardam aprovação de cadastro.
+    
+    \textit{Justificativa:} Garante agilidade no processo de validação de novos tutores, mantendo a segurança do acesso a dados sensíveis.
+
+    \item[RI08 - Tela de Login] O sistema deve disponibilizar uma interface para autenticação dos usuários por e-mail e senha, permitindo o acesso conforme o perfil cadastrado.
+    
+    \textit{Justificativa:} Necessária para permitir o acesso seguro ao sistema pelos diferentes perfis de usuários.
+
+    \item[RI09 - Visualização de Percursos Compartilhados (Desejável)] O aplicativo deve possuir uma área destinada à visualização dos percursos em andamento realizados por outros responsáveis vinculados ao mesmo dependente.
+    
+    \textit{Justificativa:} Melhora a coordenação familiar e a segurança, permitindo que a mãe veja, por exemplo, se o pai ou o transporte escolar já iniciou a retirada da criança.
+
+    \item[RI10 - Tela de Histórico (Desejável)] O aplicativo do responsável e o painel da secretaria devem possuir uma tela dedicada à consulta detalhada do histórico de retiradas concluídas.
+    
+    \textit{Justificativa:} Essencial para fins de transparência e auditoria, permitindo verificar a qualquer momento quem retirou o aluno em datas passadas.
+
+    \item[RI11 - Interface de Gestão de Calendário] A secretaria deve possuir uma interface de calendário visual para marcar feriados, recessos e sábados letivos de forma intuitiva.
+    
+    \textit{Justificativa:} Necessário para atender ao RU15, permitindo que a secretaria visualize o planejamento mensal e evite erros na configuração de datas coletivas de suspensão ou ativação do sistema.
+
+    \item[RI12 - Feedback Visual e Sonoro de Perímetro (Desejável)] O painel da portaria deve emitir um alerta visual (ex.: destaque em cor piscante) e um sinal sonoro distinto quando um responsável entrar no perímetro da escola.
+    
+    \textit{Justificativa:} Atende tecnicamente ao RF16, garantindo que o porteiro seja notificado imediatamente sem a necessidade de manter o olhar fixo na tela o tempo todo.
+
+    \item[RI13 - Formulário de Justificativa de Retirada Manual] O sistema deve exibir um campo obrigatório de texto ou seleção de motivos quando um funcionário realizar uma retirada manual ou revogar uma ação.
+    
+    \textit{Justificativa:} Necessário para cumprir o RF19, garantindo que nenhum registro manual entre no histórico sem a devida explicação para fins de auditoria futura.
+
+    \item[RI14 - Indicador de Status de Conexão (Offline) (Desejável)] O aplicativo do responsável deve exibir um indicador visual claro (ex: ícone de nuvem cortada) quando estiver operando com dados em cache devido à falta de internet.
+    
+    \textit{Justificativa:} Atende ao RNF12, informando ao usuário que as informações na tela podem não estar sincronizadas em tempo real com o servidor, evitando confusão no portão.
+
+    \item[RI15 - Tela de Redefinição de Senha] O sistema deve possuir uma interface específica para a troca obrigatória de senha no primeiro acesso e para o fluxo de recuperação.
+    
+    \textit{Justificativa:} Necessário para implementar a segurança prevista no RF07 e RF08, guiando o usuário no processo de proteção de sua conta.
+
+    \item[RI16 - Painel Inicial da Secretaria] O sistema deve apresentar um painel inicial contendo indicadores resumidos, como quantidade de alunos, percursos ativos, responsáveis pendentes de aprovação e retiradas do dia.
+    
+    \textit{Justificativa:} Facilita a visualização rápida das informações operacionais mais relevantes da instituição.
+    
+    \item[RI17 - Acessibilidade Rápida de Percurso] O aplicativo do responsável deve dispor os controles de início e cancelamento de percurso de forma que a operação completa exija, no máximo, 3 interações (toques) a partir da tela inicial.
+    
+    \textit{Justificativa:} Essencial para garantir que o responsável consiga interagir com o sistema de forma rápida e segura, minimizando distrações e o tempo de uso do celular, especialmente pouco antes ou durante o deslocamento para a instituição.
+    
+    \item[RI18 - Exposição de Controles da Portaria] O painel destinado ao porteiro/monitor deve expor os botões de ação primária (confirmação de retirada e revogação) diretamente na camada principal da visualização da fila virtual, evitando que o funcionário precise abrir menus secundários.
+    
+    \textit{Justificativa:} Necessário para dar agilidade à operação na portaria durante os horários de pico. Reduzir a quantidade de cliques e a carga cognitiva do funcionário garante que ele mantenha o foco no ambiente físico e na liberação segura dos alunos.
+
+\end{description}
+
+\subsection{Matriz de Permissões}
+
+\begin{table}[htbp]
+\centering
+\caption{Matriz de permissões por perfil de usuário}
+\label{tab:permissoes}
+\rowcolors{1}{gray!10}{white}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Funcionalidade} & \textbf{Secretaria} & \textbf{Porteiro} & \textbf{Monitor} & \textbf{Responsável} \\
+\midrule
+Cadastrar turma            & Sim    & Não & Não & Não \\
+Aprovar responsável        & Sim    & Não & Não & Não \\
+Visualizar fila atual      & Sim    & Sim & Sim & Não \\
+Consultar histórico completo & Sim & Limitado & Limitado & Apenas dependentes \\
+Iniciar percurso           & Não    & Não & Não & Sim \\
+Confirmar retirada manual  & Sim    & Sim & Sim & Sim (próprios) \\
+Revogar vínculo institucional & Sim & Não & Não & Não \\
+\bottomrule
+\end{tabular}
+\end{table}
